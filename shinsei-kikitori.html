@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>障害年金 申立書 聞き取りシート</title>
+<style>
+  :root{
+    --paper:#FBFAF6; --ink:#1c2b2a; --ink-soft:#5f6764;
+    --accent:#235e58; --accent-deep:#163f3b; --seal:#b23a2a;
+    --line:#e4ded2; --card:#ffffff; --card-tab:#eef2ef; --field:#fff;
+    --field-line:#cdd6d2; --field-focus:#235e58;
+    --serif:"Hiragino Mincho ProN","Yu Mincho","YuMincho",serif;
+    --sans:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","YuGothic","Meiryo",system-ui,sans-serif;
+    --mono:"SFMono-Regular","Consolas",monospace;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);
+    font-size:16px;line-height:1.7;-webkit-font-smoothing:antialiased;padding-bottom:96px;}
+  .wrap{max-width:680px;margin:0 auto;padding:0 16px;}
+
+  header{padding:30px 0 18px;border-bottom:1px solid var(--line);}
+  .eyebrow{font-size:12px;letter-spacing:.16em;color:var(--accent);font-weight:700;margin:0 0 12px;
+    display:flex;align-items:center;gap:9px;}
+  .eyebrow::before{content:"";width:24px;height:1px;background:var(--accent);}
+  h1{font-family:var(--serif);font-weight:600;font-size:clamp(24px,6vw,34px);line-height:1.3;margin:0 0 14px;}
+  .intro{background:#fff;border:1px solid var(--card-line,#dad3c5);border-left:3px solid var(--accent);
+    padding:13px 15px;border-radius:4px;font-size:13.5px;line-height:1.7;color:var(--ink-soft);margin:0 0 6px;}
+  .intro b{color:var(--accent-deep);}
+  .intro ol{margin:8px 0 0;padding-left:1.3em;}
+  .intro li{margin:3px 0;}
+
+  /* progress */
+  .progress-wrap{position:sticky;top:0;z-index:20;background:var(--paper);
+    padding:12px 0 10px;border-bottom:1px solid var(--line);margin-bottom:6px;}
+  .progress-bar{height:8px;background:var(--card-tab);border-radius:100px;overflow:hidden;}
+  .progress-fill{height:100%;width:0;background:var(--accent);transition:width .3s;border-radius:100px;}
+  .progress-text{font-size:12px;color:var(--ink-soft);margin-top:6px;display:flex;justify-content:space-between;}
+  .progress-text .save{color:var(--accent);font-weight:700;opacity:0;transition:opacity .3s;}
+  .progress-text .save.show{opacity:1;}
+
+  section.card{background:var(--card);border:1px solid var(--card-line,#dad3c5);border-radius:6px;
+    margin:14px 0;overflow:hidden;}
+  section.card > .head{display:flex;align-items:center;gap:11px;background:var(--card-tab);
+    padding:13px 15px;border-bottom:1px solid var(--card-line,#dad3c5);cursor:pointer;user-select:none;}
+  .head .num{font-family:var(--mono);font-size:12px;font-weight:700;color:#fff;background:var(--accent);
+    width:24px;height:24px;border-radius:5px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .head .t{font-family:var(--serif);font-size:16.5px;font-weight:600;color:var(--accent-deep);flex:1;}
+  .head .chev{color:var(--accent);font-size:13px;transition:transform .2s;}
+  section.card.collapsed .chev{transform:rotate(-90deg);}
+  section.card.collapsed .body{display:none;}
+  .body{padding:6px 15px 16px;}
+
+  .field{margin:14px 0 0;}
+  .field label{display:block;font-weight:700;color:var(--accent-deep);font-size:14.5px;margin-bottom:3px;}
+  .field .guide{font-size:12.5px;color:var(--ink-soft);margin-bottom:6px;line-height:1.55;}
+  .field input[type=text], .field textarea{width:100%;font-family:var(--sans);font-size:16px;
+    color:var(--ink);background:var(--field);border:1px solid var(--field-line);border-radius:5px;
+    padding:10px 12px;line-height:1.6;transition:border-color .15s,box-shadow .15s;}
+  .field textarea{min-height:84px;resize:vertical;}
+  .field input:focus, .field textarea:focus{outline:none;border-color:var(--field-focus);
+    box-shadow:0 0 0 3px rgba(35,94,88,.12);}
+  .field.filled label::after{content:"記入済";font-size:10.5px;color:#fff;background:var(--accent);
+    font-weight:700;padding:1px 6px;border-radius:3px;margin-left:7px;vertical-align:1px;letter-spacing:.03em;}
+
+  /* footer actions */
+  .actions{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--card-line,#dad3c5);
+    padding:12px 16px;z-index:30;box-shadow:0 -4px 18px rgba(22,63,59,.07);}
+  .actions .inner{max-width:680px;margin:0 auto;display:flex;gap:10px;align-items:center;}
+  .btn{font-family:var(--sans);font-weight:700;font-size:15px;border:none;border-radius:6px;
+    padding:13px 16px;cursor:pointer;transition:background .15s;}
+  .btn-main{background:var(--accent);color:#fff;flex:1;}
+  .btn-main:hover{background:var(--accent-deep);}
+  .btn-reset{background:#fff;color:var(--ink-soft);border:1px solid var(--field-line);padding:13px 14px;}
+  .btn-reset:hover{background:var(--card-tab);}
+
+  /* modal */
+  .modal-bg{position:fixed;inset:0;background:rgba(22,40,42,.55);z-index:50;display:none;
+    align-items:flex-end;justify-content:center;padding:0;}
+  .modal-bg.show{display:flex;}
+  .modal{background:var(--paper);width:100%;max-width:680px;max-height:88vh;border-radius:14px 14px 0 0;
+    display:flex;flex-direction:column;overflow:hidden;}
+  .modal h2{font-family:var(--serif);font-size:19px;margin:0;padding:18px 18px 4px;}
+  .modal .msub{font-size:13px;color:var(--ink-soft);padding:0 18px 12px;margin:0;}
+  .modal textarea{flex:1;margin:0 18px;font-family:var(--mono);font-size:12.5px;line-height:1.6;
+    border:1px solid var(--field-line);border-radius:6px;padding:12px;background:#fff;resize:none;min-height:220px;}
+  .modal .mbtns{display:flex;gap:10px;padding:14px 18px;}
+  .modal .mbtns .btn{flex:1;}
+  .btn-close{background:#fff;color:var(--ink-soft);border:1px solid var(--field-line);}
+
+  .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(14px);
+    background:var(--accent-deep);color:#fff;font-size:13.5px;font-weight:600;padding:11px 20px;
+    border-radius:100px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:60;}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">障害年金 ／ 病歴・就労状況等申立書</p>
+    <h1>申立書 聞き取りシート</h1>
+    <div class="intro">
+      <b>使い方</b>
+      <ol>
+        <li>分かるところから入力します（全部埋まらなくてOK）</li>
+        <li>入力した内容は自動で保存されます。途中で閉じても消えません</li>
+        <li>下の「内容をコピー」で全部まとめてコピーできます</li>
+        <li>コピーした文章をAIに渡すと、申立書の文面に整えてくれます</li>
+      </ol>
+    </div>
+  </header>
+
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="pfill"></div></div>
+    <div class="progress-text"><span id="ptext">0 / 0 項目</span><span class="save" id="psave">保存しました</span></div>
+  </div>
+
+  <div id="form"></div>
+</div>
+
+<div class="actions">
+  <div class="inner">
+    <button class="btn btn-reset" id="resetBtn">消去</button>
+    <button class="btn btn-main" id="exportBtn">内容をコピー（AIに渡す）</button>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <h2>入力した内容</h2>
+    <p class="msub">下のボタンでコピーして、AIに「これをもとに病歴・就労状況等申立書を作って」と渡してください。</p>
+    <textarea id="exportText" readonly></textarea>
+    <div class="mbtns">
+      <button class="btn btn-close" id="closeBtn">閉じる</button>
+      <button class="btn btn-main" id="copyBtn">コピーする</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">保存しました</div>
+
+<script>
+(function(){
+  "use strict";
+  var STORAGE_KEY = "shinsei_kikitori_v1";
+
+  var sections = [
+    {title:"本人の基本情報", fields:[
+      {id:"name", label:"本人の氏名", type:"text", guide:"例：松本 尚弥"},
+      {id:"birth", label:"生年月日", type:"text", guide:"例：平成17年〇月〇日"},
+      {id:"nenkin_no", label:"基礎年金番号", type:"text", guide:"年金手帳や通知書に書かれている番号（分かれば）"},
+      {id:"address", label:"現住所", type:"text", guide:"今住んでいる場所（グループホーム等）の住所"},
+      {id:"tel", label:"電話番号", type:"text", guide:"本人の電話番号"}
+    ]},
+    {title:"この申立書を書く人（代筆者）", fields:[
+      {id:"d_name", label:"代筆者の氏名", type:"text", guide:"本人に代わって書く支援者の名前"},
+      {id:"d_zoku", label:"本人から見た続柄", type:"text", guide:"例：世話人、支援員"},
+      {id:"d_tel", label:"代筆者の電話番号", type:"text", guide:""}
+    ]},
+    {title:"病気と、最初にかかった病院", fields:[
+      {id:"byomei", label:"傷病名", type:"text", guide:"医師の診断書に書かれている病名（例：注意欠陥多動性障害）"},
+      {id:"hatsubyo", label:"発病した時期", type:"text", guide:"だいたいでよい（例：幼少期、〇年頃）"},
+      {id:"first_byoin", label:"いちばん最初にかかった病院", type:"text", guide:"子どもの頃に最初に受診した病院名（初診日になる大事な情報）"},
+      {id:"first_when", label:"その受診の時期", type:"text", guide:"いつ頃か（例：小学〇年、〇歳頃）。分かれば年月日も"},
+      {id:"now_byoin", label:"今かかっている病院", type:"text", guide:"現在の通院先と、いつから通っているか"}
+    ]},
+    {title:"これまでの経過（生まれてから今まで）", fields:[
+      {id:"k_baby", label:"乳幼児期（0〜5歳ごろ）", type:"area", guide:"覚えていることがあれば（住んでいた場所、健診で何か言われたか等）。分からなければ「不明」でOK"},
+      {id:"k_shou", label:"小学校のころ", type:"area", guide:"どこに住んでいたか／受診したか／学校や生活で困ったこと（忘れ物、落ち着けない、友達関係 等）"},
+      {id:"k_chu", label:"中学校のころ", type:"area", guide:"住んでいた場所／受診の有無／困っていたこと"},
+      {id:"k_kou", label:"高校のころ", type:"area", guide:"住んでいた場所／受診の有無／困っていたこと"},
+      {id:"k_after", label:"高校を出てから今まで", type:"area", guide:"進学・就職、住まいの変化、受診、お金や生活で困ったこと（強制退去などの出来事も）"}
+    ]},
+    {title:"今の仕事", fields:[
+      {id:"job_type", label:"仕事の内容（職種）", type:"text", guide:"例：飲食店で接客、コンビニでレジ"},
+      {id:"job_form", label:"働き方", type:"text", guide:"例：アルバイト、障害者雇用、短時間 など"},
+      {id:"job_days", label:"勤務日数・時間", type:"text", guide:"週に何日、1日何時間くらいか"},
+      {id:"job_after", label:"仕事のあとの様子", type:"area", guide:"仕事の日や仕事のあと、どうなるか（疲れて寝てしまう、家事ができない、長く働き続けられない 等）"}
+    ]},
+    {title:"今の日常生活（どこまで自分でできるか）", fields:[
+      {id:"l_money", label:"お金の管理", type:"area", guide:"自分で管理できるか／支援を受けているか（生活費の渡し方、借金、衝動買い、未払い 等）"},
+      {id:"l_med", label:"薬を飲むこと", type:"area", guide:"自分で飲めるか／飲み忘れ／誰がどう手伝っているか"},
+      {id:"l_hosp", label:"通院・役所などの手続き", type:"area", guide:"通院や手続きを一人でできるか／同行や声かけが要るか"},
+      {id:"l_house", label:"家事・片付け・食事", type:"area", guide:"片付け・洗濯・食事の用意ができるか／支援の有無"},
+      {id:"l_people", label:"人との関わり", type:"area", guide:"対人関係で困ることがあるか"}
+    ]},
+    {title:"20歳ごろの様子（さかのぼりに使う大事な情報）", fields:[
+      {id:"a20_live", label:"20歳ごろ住んでいた場所", type:"text", guide:"例：グループホーム（〇〇）"},
+      {id:"a20_job", label:"20歳ごろの仕事", type:"text", guide:"していた仕事、続いたかどうか"},
+      {id:"a20_life", label:"20歳ごろの生活の困りごと", type:"area", guide:"お金の管理、生活、強制退去などの出来事"},
+      {id:"a20_byoin", label:"20歳前後に通っていた病院", type:"text", guide:"20歳ごろに受診していたか（さかのぼれるかを左右する重要情報）"}
+    ]},
+    {title:"障害者手帳（持っていれば）", fields:[
+      {id:"t_type", label:"手帳の種類", type:"text", guide:"例：精神障害者保健福祉手帳"},
+      {id:"t_grade", label:"等級", type:"text", guide:"例：〇級"},
+      {id:"t_date", label:"取得年月日", type:"text", guide:"例：令和7年8月7日"}
+    ]}
+  ];
+
+  var data = {};
+  try { data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch(e){ data = {}; }
+
+  var allFields = [];
+  sections.forEach(function(s){ s.fields.forEach(function(f){ allFields.push(f); }); });
+
+  var formEl = document.getElementById("form");
+  sections.forEach(function(sec, si){
+    var card = document.createElement("section");
+    card.className = "card";
+    var head = document.createElement("div");
+    head.className = "head";
+    head.innerHTML = '<span class="num">'+("0"+(si+1)).slice(-2)+'</span>'+
+                     '<span class="t">'+sec.title+'</span><span class="chev">▼</span>';
+    head.addEventListener("click", function(){ card.classList.toggle("collapsed"); });
+    card.appendChild(head);
+    var body = document.createElement("div");
+    body.className = "body";
+    sec.fields.forEach(function(f){
+      var wrap = document.createElement("div");
+      wrap.className = "field";
+      var lab = document.createElement("label");
+      lab.textContent = f.label; lab.setAttribute("for", f.id);
+      var g = document.createElement("div");
+      g.className = "guide"; g.textContent = f.guide;
+      var inp;
+      if(f.type === "area"){ inp = document.createElement("textarea"); }
+      else { inp = document.createElement("input"); inp.type = "text"; }
+      inp.id = f.id;
+      inp.value = data[f.id] || "";
+      if(inp.value.trim()) wrap.classList.add("filled");
+      inp.addEventListener("input", function(){
+        data[f.id] = inp.value;
+        save();
+        if(inp.value.trim()) wrap.classList.add("filled"); else wrap.classList.remove("filled");
+        updateProgress();
+      });
+      wrap.appendChild(lab);
+      if(f.guide) wrap.appendChild(g);
+      wrap.appendChild(inp);
+      body.appendChild(wrap);
+    });
+    card.appendChild(body);
+    formEl.appendChild(card);
+  });
+
+  var saveTimer;
+  function save(){
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch(e){}
+    var el = document.getElementById("psave");
+    el.classList.add("show");
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function(){ el.classList.remove("show"); }, 1200);
+  }
+
+  function updateProgress(){
+    var filled = 0;
+    allFields.forEach(function(f){ if((data[f.id]||"").trim()) filled++; });
+    var pct = allFields.length ? Math.round(filled/allFields.length*100) : 0;
+    document.getElementById("pfill").style.width = pct + "%";
+    document.getElementById("ptext").textContent = filled + " / " + allFields.length + " 項目";
+  }
+  updateProgress();
+
+  function buildExport(){
+    var out = "【障害年金 病歴・就労状況等申立書 聞き取りメモ】\n";
+    out += "（このメモをもとに、病歴・就労状況等申立書の文面を作ってください）\n\n";
+    sections.forEach(function(sec){
+      var lines = [];
+      sec.fields.forEach(function(f){
+        var v = (data[f.id]||"").trim();
+        if(v) lines.push("・" + f.label + "：" + v);
+      });
+      if(lines.length){
+        out += "■ " + sec.title + "\n" + lines.join("\n") + "\n\n";
+      }
+    });
+    return out.trim();
+  }
+
+  var toast = document.getElementById("toast");
+  var toastTimer;
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.classList.remove("show"); }, 1600);
+  }
+
+  var modalBg = document.getElementById("modalBg");
+  document.getElementById("exportBtn").addEventListener("click", function(){
+    document.getElementById("exportText").value = buildExport();
+    modalBg.classList.add("show");
+  });
+  document.getElementById("closeBtn").addEventListener("click", function(){ modalBg.classList.remove("show"); });
+  modalBg.addEventListener("click", function(e){ if(e.target === modalBg) modalBg.classList.remove("show"); });
+
+  function copyText(text){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function(res, rej){
+      try{ var ta=document.getElementById("exportText"); ta.removeAttribute("readonly");
+        ta.focus(); ta.select(); document.execCommand("copy"); ta.setAttribute("readonly","");
+        res(); }catch(e){ rej(e); }
+    });
+  }
+  document.getElementById("copyBtn").addEventListener("click", function(){
+    copyText(document.getElementById("exportText").value).then(function(){
+      showToast("コピーしました");
+    }).catch(function(){ showToast("コピーできませんでした。文章を長押しで選んでコピーしてください"); });
+  });
+
+  document.getElementById("resetBtn").addEventListener("click", function(){
+    if(confirm("入力した内容をすべて消去します。よろしいですか？（元に戻せません）")){
+      try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
+      data = {};
+      document.querySelectorAll("#form input, #form textarea").forEach(function(el){
+        el.value = ""; el.closest(".field").classList.remove("filled");
+      });
+      updateProgress();
+      showToast("消去しました");
+    }
+  });
+})();
+</script>
+</body>
+</html>
